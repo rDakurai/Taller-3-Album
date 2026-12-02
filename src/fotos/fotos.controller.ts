@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  HttpStatus,
   Param,
   ParseFloatPipe,
   ParseIntPipe,
@@ -14,12 +15,15 @@ import {
 } from '@nestjs/common';
 import { FotosService } from './fotos.service.js';
 import { Foto } from './entities/foto.entity.js';
+import { Public, Roles } from '../auth/decorators.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 
 @Controller('fotos')
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
 
   // /api/fotos?min=3&max=5&q=foto&page=1&limit=5
+  @Public()
   @Get()
   findAll(
     @Query('min', new DefaultValuePipe(0), ParseFloatPipe) min: number,
@@ -31,6 +35,7 @@ export class FotosController {
     return this.fotosService.findAll({ min, max, q, page, limit });
   }
 
+  @Public()
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.findOne(id);
@@ -46,8 +51,9 @@ export class FotosController {
     return this.fotosService.update(id, datos);
   }
 
+  @Roles(Rol.ADMIN)
   @Delete(':id')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.fotosService.remove(id);
   }
