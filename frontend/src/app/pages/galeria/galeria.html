@@ -1,0 +1,41 @@
+<div class="d-flex gap-2 mb-3">
+  <input class="form-control" placeholder="Buscar por título" [(ngModel)]="busqueda" />
+  <button class="btn btn-outline-secondary" (click)="page.set(1); cargar()">Buscar</button>
+</div>
+
+@if (cargando()) {
+  <p>Cargando fotos...</p>
+} @else {
+  <p class="text-muted">{{ total() }} fotos encontradas</p>
+  <div class="row g-3">
+    @for (foto of fotos(); track foto.id) {
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+          <img [src]="foto.ruta" class="card-img-top" [alt]="foto.titulo" />
+          <div class="card-body">
+            <h3 class="h6">{{ foto.titulo }} — {{ foto.calificacion }}</h3>
+            @for (e of foto.etiquetas; track e.id) {
+              <span class="badge text-bg-secondary me-1">{{ e.texto }}</span>
+            }
+          </div>
+          @if (auth.autenticado()) {
+            <div class="card-footer d-flex gap-2">
+              <input #cal class="form-control form-control-sm" type="number" min="0" max="5" step="0.1"
+                [value]="foto.calificacion" />
+              <button class="btn btn-sm btn-outline-primary" (click)="editarCalificacion(foto, cal.value)">Guardar</button>
+              <button class="btn btn-sm btn-outline-danger" (click)="eliminar(foto)">Eliminar</button>
+            </div>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p>No hay fotos.</p>
+    }
+  </div>
+
+  <div class="d-flex justify-content-between mt-4">
+    <button class="btn btn-outline-secondary" [disabled]="page() === 1" (click)="anterior()">Anterior</button>
+    <span>Página {{ page() }}</span>
+    <button class="btn btn-outline-secondary" [disabled]="!hayMas()" (click)="siguiente()">Siguiente</button>
+  </div>
+}
