@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
@@ -13,6 +13,9 @@ export class AuthService {
   ) {}
 
   async registro({ nombre, email, password }: RegistroDto) {
+    if (await this.usuariosService.findByEmailConPassword(email)) {
+      throw new ConflictException('El email ya está registrado');
+    }
     const hash = await bcrypt.hash(password, 10);
     return this.usuariosService.create({ nombre, email, password: hash });
   }
