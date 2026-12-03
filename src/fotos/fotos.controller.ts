@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common';
 import { FotosService } from './fotos.service.js';
 import { Foto } from './entities/foto.entity.js';
-import { Public, Roles } from '../auth/decorators.js';
+import { Public, Roles, UsuarioActual, type UsuarioToken } from '../auth/decorators.js';
 import { Rol } from '../usuarios/entities/usuario.entity.js';
 
 @Controller('fotos')
@@ -42,13 +42,17 @@ export class FotosController {
   }
 
   @Post()
-  create(@Body() datos: Partial<Foto>) {
-    return this.fotosService.create(datos);
+  create(@Body() datos: Partial<Foto>, @UsuarioActual() usuario: UsuarioToken) {
+    return this.fotosService.create(datos, usuario.sub);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() datos: Partial<Foto>) {
-    return this.fotosService.update(id, datos);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() datos: Partial<Foto>,
+    @UsuarioActual() usuario: UsuarioToken,
+  ) {
+    return this.fotosService.update(id, datos, usuario);
   }
 
   @Roles(Rol.ADMIN)

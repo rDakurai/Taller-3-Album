@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { Etiqueta } from './etiqueta.entity.js';
 import { Album } from '../../albumes/entities/album.entity.js';
+import { Usuario } from '../../usuarios/entities/usuario.entity.js';
 
 @Entity('fotos')
 export class Foto {
@@ -42,6 +43,10 @@ export class Foto {
     nullable: true,
   })
   album: Album | null;
+
+  // nullable: las fotos anteriores no tienen autor (solo un admin puede editarlas)
+  @ManyToOne(() => Usuario, { onDelete: 'SET NULL', nullable: true })
+  autor: Usuario | null;
 
   @ManyToMany(() => Etiqueta, (etiqueta) => etiqueta.fotos)
   @JoinTable({
