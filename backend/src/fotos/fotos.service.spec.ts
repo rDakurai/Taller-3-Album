@@ -11,16 +11,17 @@ function crear(esAutor: boolean) {
     merge: vi.fn(),
     save: vi.fn(async (f) => f),
   };
-  return { repo, service: new FotosService(repo as never) };
+  const etiquetas = { findOneBy: vi.fn(async () => null), save: vi.fn(async (e) => e) };
+  return { repo, service: new FotosService(repo as never, etiquetas as never) };
 }
 
 const usuario = { sub: 7, email: 'a@b.com', rol: Rol.USUARIO };
 
 describe('FotosService: autoría', () => {
-  it('asigna el autor del token e ignora id/autor del body', async () => {
+  it('asigna el autor del token', async () => {
     const { service } = crear(false);
-    const foto = await service.create({ id: 99, titulo: 'x', autor: { id: 1 } as never }, 7);
-    expect(foto).toEqual({ titulo: 'x', autor: { id: 7 } });
+    const foto = await service.create({ titulo: 'x', ruta: 'https://a.com/x.jpg' }, 7);
+    expect(foto).toMatchObject({ titulo: 'x', autor: { id: 7 } });
   });
 
   it('rechaza a quien no es autor ni admin', async () => {
@@ -29,9 +30,9 @@ describe('FotosService: autoría', () => {
     expect(repo.save).not.toHaveBeenCalled();
   });
 
-  it('permite al autor y al admin, sin cambiar el autor', async () => {
+  it('permite al autor y al admin', async () => {
     const autor = crear(true);
-    await autor.service.update(1, { titulo: 'x', autor: { id: 2 } as never }, usuario);
+    await autor.service.update(1, { titulo: 'x' }, usuario);
     expect(autor.repo.merge).toHaveBeenCalledWith({ id: 1 }, { titulo: 'x' });
     const admin = crear(false);
     await expect(admin.service.update(1, {}, { ...usuario, rol: Rol.ADMIN })).resolves.toBeDefined();

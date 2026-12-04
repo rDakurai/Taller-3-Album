@@ -1,9 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
+import bcrypt from 'bcryptjs';
 import { AppModule } from './app.module.js';
 import { Foto } from './fotos/entities/foto.entity.js';
 import { Album } from './albumes/entities/album.entity.js';
 import { Etiqueta } from './fotos/entities/etiqueta.entity.js';
+import { Rol, Usuario } from './usuarios/entities/usuario.entity.js';
 
 const app = await NestFactory.createApplicationContext(AppModule);
 
@@ -11,6 +13,18 @@ const ds = app.get(DataSource);
 await ds.query(
   'TRUNCATE fotos_etiquetas, fotos, etiquetas, albumes RESTART IDENTITY CASCADE',
 );
+
+// Usuarios de prueba (no se borran al re-ejecutar el seed)
+const usuarios = ds.getRepository(Usuario);
+for (const [nombre, email, password, rol] of [
+  ['Admin', 'admin@album.com', 'Admin12345', Rol.ADMIN],
+  ['Usuario', 'usuario@album.com', 'Usuario12345', Rol.USUARIO],
+] as const) {
+  if (!(await usuarios.findOneBy({ email }))) {
+    await usuarios.save({ nombre, email, rol, password: await bcrypt.hash(password, 10) });
+  }
+}
+
 const albumes = await ds.getRepository(Album).save(
   ['Viajes', 'Guayaquil', 'Naturaleza'].map((nombre) => ({ nombre })),
 );
